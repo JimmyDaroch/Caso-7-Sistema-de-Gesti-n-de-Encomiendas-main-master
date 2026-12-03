@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<!-- Propósito: estructura visual del panel de Administración.
+     Si se elimina: admin.js no tendría secciones ni controles donde mostrar datos. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrador — Sistema de Encomiendas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="admin-layout">
+
+<div class="app-layout">
+
+  <!-- HEADER -->
+  <header class="app-header admin-header">
+    <div class="header-brand">
+      <button class="btn-menu-mobile" type="button" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+      <span>📦</span>
+      <span>Encomiendas — Admin</span>
+    </div>
+    <div class="header-user">
+      <span id="hdr-name"></span>
+      <span class="badge" id="hdr-rol">Administrador</span>
+      <button class="btn btn-outline btn-sm" type="button" onclick="logout()">
+        🔓 Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <nav class="sidebar-nav">
+      <ul>
+        <li id="nav-dashboard" class="active">
+          <button type="button" onclick="showSection('dashboard')">
+            <span class="nav-icon">📊</span> Dashboard
+          </button>
+        </li>
+        <li id="nav-rezagadas">
+          <button type="button" onclick="showSection('rezagadas')">
+            <span class="nav-icon">⚠️</span> Rezagadas
+          </button>
+        </li>
+        <li id="nav-residentes">
+          <button type="button" onclick="showSection('residentes')">
+            <span class="nav-icon">👥</span> Residentes
+          </button>
+        </li>
+        <li id="nav-turnos">
+          <button type="button" onclick="showSection('turnos')">
+            <span class="nav-icon">⏱️</span> Turnos
+          </button>
+        </li>
+        <li id="nav-configuracion">
+          <button type="button" onclick="showSection('configuracion')">
+            <span class="nav-icon">⚙️</span> Configuración
+          </button>
+        </li>
+        <li id="nav-auditoria">
+          <button type="button" onclick="showSection('auditoria')">
+            <span class="nav-icon">📋</span> Auditoría
+          </button>
+        </li>
+        <li id="nav-levantamiento">
+          <button type="button" onclick="showSection('levantamiento')">
+            <span class="nav-icon">📝</span> Levantamiento
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <div id="main-alert"   class="alert alert-danger" role="alert"></div>
+    <div id="main-success" class="alert alert-success" role="status"></div>
+
+    <!-- ══════════ DASHBOARD ══════════ -->
+    <section id="section-dashboard">
+      <h2 class="section-title">📊 Dashboard</h2>
+
+      <div class="date-filter">
+        <label for="dash-desde">Desde:</label>
+        <input type="date" id="dash-desde" class="form-control" style="width:auto" />
+        <label for="dash-hasta">Hasta:</label>
+        <input type="date" id="dash-hasta" class="form-control" style="width:auto" />
+        <button class="btn btn-admin btn-sm" type="button" onclick="loadDashboard()">🔄 Actualizar</button>
+      </div>
+
+      <div class="cards-row">
+        <div class="metric-card blue">
+          <span class="metric-label">Recibidas</span>
+          <span class="metric-value" id="d-recibidas">—</span>
+        </div>
+        <div class="metric-card amber">
+          <span class="metric-label">Pendientes</span>
+          <span class="metric-value" id="d-pendientes">—</span>
+        </div>
+        <div class="metric-card green">
+          <span class="metric-label">Entregadas</span>
+          <span class="metric-value" id="d-entregadas">—</span>
+        </div>
+        <div class="metric-card red">
+          <span class="metric-label">Rezagadas</span>
+          <span class="metric-value" id="d-rezagadas">—</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Mapa de Departamentos</span>
+          <span class="text-muted" style="font-size:.8rem">
+            <span style="background:var(--depto-normal);padding:.1rem .4rem;border-radius:4px">Sin novedad</span>
+            &nbsp;
+            <span style="background:var(--depto-pendiente);padding:.1rem .4rem;border-radius:4px">Pendiente</span>
+            &nbsp;
+            <span style="background:var(--depto-rezagado);padding:.1rem .4rem;border-radius:4px">Rezagada</span>
+          </span>
+        </div>
+        <div class="depto-grid-wrap">
+          <div class="depto-grid-inner">
+            <div style="display:grid;grid-template-columns:40px 1fr;gap:4px;margin-bottom:.5rem">
+              <div></div>
+              <div class="depto-grid-labels" id="col-labels"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:40px 1fr;gap:4px">
+              <div id="row-labels" style="display:flex;flex-direction:column-reverse;gap:4px;font-size:.7rem;color:#6b7280;align-items:flex-end;padding-right:4px"></div>
+              <div class="depto-grid" id="depto-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ REZAGADAS ══════════ -->
+    <section id="section-rezagadas" style="display:none">
+      <h2 class="section-title">
+        ⚠️ Encomiendas Rezagadas
+        <span id="rez-count" class="badge-status badge-rezagada" style="font-size:.85rem;margin-left:.5rem"></span>
+      </h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Depto</th>
+              <th>Destinatario</th>
+              <th>Días sin retiro</th>
+              <th>Recibida el</th>
+              <th>Residente</th>
+              <th>Teléfono</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-rezagadas">
+            <tr><td colspan="7" class="empty-state">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ RESIDENTES ══════════ -->
+    <section id="section-residentes" style="display:none">
+      <h2 class="section-title">👥 Residentes</h2>
+
+      <div class="card" style="margin-bottom:1.5rem">
+        <div class="card-header">
+          <span class="card-title">Agregar Residente</span>
+        </div>
+        <form id="form-residente" novalidate>
+          <p class="text-muted mb-1" style="font-size:.8rem"><span class="req-mark">*</span> Campo obligatorio</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+            <div class="form-group">
+              <label for="res-nombre">Nombres <span class="req-mark">*</span></label>
+              <input type="text" id="res-nombre" class="form-control" maxlength="80" required />
+            </div>
+            <div class="form-group">
+              <label for="res-apellidos">Apellidos</label>
+              <input type="text" id="res-apellidos" class="form-control" maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label for="res-rut">RUT</label>
+              <input type="text" id="res-rut" class="form-control" placeholder="12345678-5" />
+            </div>
+            <div class="form-group">
+              <label for="res-depto">Departamento <span class="req-mark">*</span></label>
+              <select id="res-depto" class="form-control" required>
+                <option value="">— Seleccione —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="res-tipo">Tipo de residente <span class="req-mark">*</span></label>
+              <select id="res-tipo" class="form-control" required>
+                <option value="propietario">Propietario</option>
+                <option value="arrendatario">Arrendatario</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="res-tel">Teléfono</label>
+              <input type="text" id="res-tel" class="form-control" placeholder="+56912345678" />
+            </div>
+            <div class="form-group">
+              <label for="res-correo">Correo</label>
+              <input type="email" id="res-correo" class="form-control" maxlength="120" />
+            </div>
+            <div class="form-group">
+              <label for="res-medio">Medio preferido <span class="req-mark">*</span></label>
+              <select id="res-medio" class="form-control" required>
+                <option value="mensaje">Mensaje</option>
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="llamada">Llamada</option>
+                <option value="correo">Correo</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="res-usuario">Usuario (opcional)</label>
+              <input type="text" id="res-usuario" class="form-control" maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label for="res-password">Contraseña (opcional, 8–12 caracteres)</label>
+              <input type="password" id="res-password" class="form-control" minlength="8" maxlength="12" />
+            </div>
+          </div>
+          <p class="text-muted mb-1" style="font-size:.8rem">
+            Nota: si ingresa usuario y contraseña, la cuenta del residente se creará inicialmente en estado <strong>Inactiva</strong> hasta que la active en la tabla.
+          </p>
+          <button type="submit" class="btn btn-admin mt-1">➕ Agregar Residente</button>
+        </form>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="filtro-res-nombre" class="form-control" placeholder="Filtrar por nombre o apellido…" aria-label="Filtrar residentes por nombre" />
+        <input type="text" id="filtro-res-rut" class="form-control" placeholder="Filtrar por RUT…" style="max-width:170px" aria-label="Filtrar residentes por RUT" />
+        <input type="number" id="filtro-res-piso" class="form-control" placeholder="Piso (1–12)" min="1" max="12" style="max-width:130px" aria-label="Filtrar residentes por piso" />
+        <select id="filtro-res-estado" class="form-control" style="max-width:160px" aria-label="Filtrar residentes por estado">
+          <option value="">Todos los estados</option>
+          <option value="Activa">Activa</option>
+          <option value="Inactiva">Inactiva</option>
+        </select>
+        <button class="btn btn-admin" type="button" onclick="loadResidentes()">🔍 Filtrar</button>
+        <button class="btn btn-outline" type="button" onclick="limpiarFiltrosResidentes()">Limpiar</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Depto</th>
+              <th>Tipo</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Contacto</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-residentes">
+            <tr><td colspan="8" class="empty-state">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-header"><span class="card-title">Solicitudes pendientes de aprobación</span></div>
+        <div class="table-wrap" style="margin-bottom:0">
+          <table>
+            <thead><tr><th>Fecha</th><th>Nombre</th><th>RUT</th><th>Depto</th><th>Usuario</th><th>Acciones</th></tr></thead>
+            <tbody id="tbody-solicitudes"><tr><td colspan="6" class="empty-state">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ TURNOS ══════════ -->
+    <section id="section-turnos" style="display:none">
+      <h2 class="section-title">⏱️ Turnos de Conserjería</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Conserje</th>
+              <th>Tipo de turno</th>
+              <th>Apertura</th>
+              <th>Cierre</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-turnos">
+            <tr><td colspan="4" class="empty-state">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ CONFIGURACIÓN ══════════ -->
+    <section id="section-configuracion" style="display:none">
+      <h2 class="section-title">⚙️ Configuración</h2>
+
+      <div class="card" style="max-width:480px">
+        <div class="card-header">
+          <span class="card-title">Parámetros del sistema</span>
+        </div>
+        <p class="text-muted mb-2">
+          Encomiendas Pendientes que superen este plazo serán marcadas como <strong>Rezagadas</strong>.
+        </p>
+        <div class="form-group">
+          <label for="inp-plazo">Plazo de rezago (días)</label>
+          <input type="number" id="inp-plazo" class="form-control" min="1" max="90" style="max-width:120px" />
+        </div>
+        <button class="btn btn-admin" type="button" onclick="guardarPlazo()">💾 Guardar</button>
+        <div id="cfg-success" class="alert alert-success mt-2"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ AUDITORÍA ══════════ -->
+    <section id="section-auditoria" style="display:none">
+      <h2 class="section-title">📋 Auditoría <span class="text-muted" style="font-size:.85rem">(últimos 50 registros)</span></h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Usuario</th>
+              <th>Acción</th>
+              <th>Turno</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-auditoria">
+            <tr><td colspan="5" class="empty-state">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ LEVANTAMIENTO ══════════ -->
+    <section id="section-levantamiento" style="display:none">
+      <h2 class="section-title">📝 Levantamiento de Información</h2>
+
+      <div class="tabs" id="lev-tabs">
+        <button class="tab-btn active" type="button" onclick="switchTab('conserjes',this)">Entrevista Conserjes</button>
+        <button class="tab-btn" type="button" onclick="switchTab('admin',this)">Entrevista Administración</button>
+        <button class="tab-btn" type="button" onclick="switchTab('encuesta',this)">Encuesta Residentes</button>
+        <button class="tab-btn" type="button" onclick="switchTab('observacion',this)">Observación Directa</button>
+        <button class="tab-btn" type="button" onclick="switchTab('analisis',this)">Análisis de Requerimientos</button>
+      </div>
+
+      <div id="tab-conserjes" class="tab-panel active">
+        <div class="table-wrap">
+          <table id="tbl-lev-conserjes"><thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div id="tab-admin" class="tab-panel">
+        <div class="table-wrap">
+          <table id="tbl-lev-admin"><thead><tr><th>Pregunta</th><th>Respuesta</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div id="tab-encuesta" class="tab-panel">
+        <div id="encuesta-container"></div>
+      </div>
+      <div id="tab-observacion" class="tab-panel">
+        <div class="table-wrap">
+          <table id="tbl-lev-obs"><thead><tr><th>Actividad</th><th>Tiempo promedio</th><th>Observación</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+      <div id="tab-analisis" class="tab-panel">
+        <div class="table-wrap">
+          <table id="tbl-lev-analisis"><thead><tr><th>Hallazgo</th><th>Requerimiento</th><th>Conexión</th></tr></thead><tbody></tbody></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: encomiendas por depto -->
+<div class="modal-overlay" id="modal-depto" role="dialog" aria-modal="true" aria-labelledby="modal-depto-title">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-depto-title">Departamento</span>
+      <button class="modal-close" type="button" onclick="closeDeptoModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="table-wrap" style="max-height:350px;overflow-y:auto">
+      <table>
+        <thead><tr><th>Destinatario</th><th>Tipo</th><th>Estado</th><th>Recibida</th></tr></thead>
+        <tbody id="modal-depto-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: editar residente -->
+<div class="modal-overlay" id="modal-residente" role="dialog" aria-modal="true" aria-labelledby="modal-res-title">
+  <div class="modal-box" style="max-width:760px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-res-title">Editar residente</span>
+      <button class="modal-close" type="button" onclick="closeResidenteModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <form id="form-editar-residente" novalidate>
+      <p class="text-muted mb-1" style="font-size:.8rem"><span class="req-mark">*</span> Campo obligatorio</p>
+      <input type="hidden" id="edit-residente-id" />
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+        <div class="form-group"><label for="edit-res-nombre">Nombres <span class="req-mark">*</span></label><input type="text" id="edit-res-nombre" class="form-control" maxlength="80" required /></div>
+        <div class="form-group"><label for="edit-res-apellidos">Apellidos</label><input type="text" id="edit-res-apellidos" class="form-control" maxlength="80" /></div>
+        <div class="form-group"><label for="edit-res-rut">RUT</label><input type="text" id="edit-res-rut" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-depto">Departamento <span class="req-mark">*</span></label><select id="edit-res-depto" class="form-control" required><option value="">— Seleccione —</option></select></div>
+        <div class="form-group">
+          <label for="edit-res-tipo">Tipo de residente <span class="req-mark">*</span></label>
+          <select id="edit-res-tipo" class="form-control" required>
+            <option value="propietario">Propietario</option>
+            <option value="arrendatario">Arrendatario</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="edit-res-tel">Teléfono</label><input type="text" id="edit-res-tel" class="form-control" /></div>
+        <div class="form-group"><label for="edit-res-correo">Correo</label><input type="email" id="edit-res-correo" class="form-control" maxlength="120" /></div>
+        <div class="form-group">
+          <label for="edit-res-medio">Medio preferido <span class="req-mark">*</span></label>
+          <select id="edit-res-medio" class="form-control" required>
+            <option value="mensaje">Mensaje</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="llamada">Llamada</option>
+            <option value="correo">Correo</option>
+          </select>
+        </div>
+      </div>
+      <div id="edit-res-alert" class="alert alert-danger mt-2" role="alert"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeResidenteModal()">Cancelar</button>
+        <button type="submit" class="btn btn-admin" id="btn-guardar-residente">Guardar cambios</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<!-- Propósito: estructura visual de recepción, búsqueda, detalle/edición, entrega y mensajes.
+     Si se elimina: conserje.js no tendría formularios ni tablas para operar. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conserje — Sistema de Encomiendas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="conserje-layout">
+
+<div class="app-layout">
+
+  <!-- HEADER -->
+  <header class="app-header conserje-header">
+    <div class="header-brand">
+      <button class="btn-menu-mobile" type="button" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+      <span>📦</span>
+      <span>Encomiendas</span>
+    </div>
+    <div class="header-user">
+      <span id="hdr-name"></span>
+      <span class="badge" id="hdr-turno"></span>
+      <button class="btn btn-outline btn-sm" id="btn-cerrar-turno" type="button" onclick="cerrarTurno()">
+        ⏱️ Cerrar turno
+      </button>
+      <button class="btn btn-outline btn-sm" type="button" onclick="logout()">
+        🔓 Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar">
+    <nav class="sidebar-nav">
+      <ul>
+        <li id="nav-recepcion" class="active">
+          <button type="button" onclick="showSection('recepcion')">
+            <span class="nav-icon">📥</span> Registrar Recepción
+          </button>
+        </li>
+        <li id="nav-buscar">
+          <button type="button" onclick="showSection('buscar')">
+            <span class="nav-icon">🔍</span> Buscar Encomiendas
+          </button>
+        </li>
+        <li id="nav-mensajes">
+          <button type="button" onclick="showSection('mensajes')">
+            <span class="nav-icon">💬</span> Mensajes
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+
+    <!-- Metric Cards -->
+    <div class="cards-row" id="metric-cards">
+      <div class="metric-card blue">
+        <span class="metric-label">Recibidas</span>
+        <span class="metric-value" id="cnt-recibidas">—</span>
+      </div>
+      <div class="metric-card amber">
+        <span class="metric-label">Pendientes</span>
+        <span class="metric-value" id="cnt-pendientes">—</span>
+      </div>
+      <div class="metric-card green">
+        <span class="metric-label">Entregadas hoy</span>
+        <span class="metric-value" id="cnt-entregadas">—</span>
+      </div>
+      <div class="metric-card red">
+        <span class="metric-label">Rezagadas</span>
+        <span class="metric-value" id="cnt-rezagadas">—</span>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div id="main-alert" class="alert alert-danger" role="alert"></div>
+    <div id="main-success" class="alert alert-success" role="status"></div>
+
+    <!-- SECCIÓN: Registrar Recepción -->
+    <section id="section-recepcion">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📥 Registrar Encomienda Recibida</span>
+        </div>
+        <form id="form-recepcion" novalidate>
+          <p class="text-muted mb-1" style="font-size:.8rem"><span class="req-mark">*</span> Campo obligatorio</p>
+          <div class="form-group">
+            <label for="sel-depto">Departamento <span class="req-mark">*</span></label>
+            <select id="sel-depto" class="form-control" required>
+              <option value="">— Seleccione —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sel-residente">Residente</label>
+            <select id="sel-residente" class="form-control">
+              <option value="">— Seleccione residente —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inp-destinatario">Nombre destinatario <span class="req-mark">*</span></label>
+            <input type="text" id="inp-destinatario" class="form-control"
+                   placeholder="Nombre de quien recibe" maxlength="80" required />
+          </div>
+          <div class="form-group">
+            <label for="sel-tipo">Tipo <span class="req-mark">*</span></label>
+            <select id="sel-tipo" class="form-control" required>
+              <option value="">— Tipo —</option>
+              <option>Carta</option>
+              <option>Documento</option>
+              <option>Paquete</option>
+              <option>Encomienda</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sel-tamano">Tamaño <span class="req-mark">*</span></label>
+            <select id="sel-tamano" class="form-control" required>
+              <option value="">— Tamaño —</option>
+              <option>Pequeño</option>
+              <option>Mediano</option>
+              <option>Grande</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inp-obs">Observación (opcional)</label>
+            <textarea id="inp-obs" class="form-control" rows="2" maxlength="200" placeholder="Notas adicionales..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-registrar">
+            📥 Registrar Encomienda
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: Buscar -->
+    <section id="section-buscar" style="display:none">
+      <div class="card-header" style="margin-bottom:.75rem;padding:0;border:none">
+        <span class="section-title" style="margin-bottom:0">🔍 Buscar Encomiendas</span>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="search-q" class="form-control" placeholder="Buscar por depto o destinatario…" aria-label="Buscar por departamento o destinatario" />
+        <select id="search-estado" class="form-control" style="max-width:170px" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Rezagada">Rezagada</option>
+          <option value="Entregada">Entregada</option>
+        </select>
+        <input type="date" id="search-desde" class="form-control" style="max-width:165px" aria-label="Desde fecha" />
+        <input type="date" id="search-hasta" class="form-control" style="max-width:165px" aria-label="Hasta fecha" />
+        <button class="btn btn-primary" type="button" onclick="buscarEncomiendas()">🔍 Buscar</button>
+        <button class="btn btn-outline" type="button" onclick="limpiarFiltrosBusqueda()">Limpiar</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tabla-encomiendas">
+          <thead>
+            <tr>
+              <th>Depto</th>
+              <th>Destinatario</th>
+              <th>Tipo</th>
+              <th>Tamaño</th>
+              <th>Estado</th>
+              <th>Recibida hace</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-encomiendas">
+            <tr><td colspan="7" class="empty-state">Use el buscador para ver encomiendas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: Mensajes -->
+    <section id="section-mensajes" style="display:none">
+      <h2 class="section-title">💬 Mensajes de residentes</h2>
+      <div id="conserje-conversaciones"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL: Registrar Entrega (CU07, CU08, CU09) -->
+<div class="modal-overlay" id="modal-entrega" role="dialog" aria-modal="true" aria-labelledby="modal-entrega-title">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-entrega-title">📤 Registrar Entrega</span>
+      <button class="modal-close" type="button" onclick="closeModal()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <p id="entrega-resumen" class="text-muted mb-2"></p>
+    <p class="text-muted mb-1" style="font-size:.8rem"><span class="req-mark">*</span> Campo obligatorio</p>
+
+    <div class="form-group">
+      <label>¿Quién retira? <span class="req-mark">*</span></label>
+      <div class="radio-group">
+        <label class="radio-option" for="rad-residente">
+          <input type="radio" name="tipo_retira" id="rad-residente" value="residente" />
+          <span>El residente destinatario</span>
+        </label>
+        <label class="radio-option" for="rad-tercero">
+          <input type="radio" name="tipo_retira" id="rad-tercero" value="tercero" />
+          <span>Otra persona del mismo departamento</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="inp-retira">Nombre de quien retira <span class="req-mark">*</span></label>
+      <input type="text" id="inp-retira" class="form-control" placeholder="Nombre completo" maxlength="80" required />
+    </div>
+
+    <div id="tercero-extra" style="display:none">
+      <div class="form-group">
+        <label class="checkbox-option" for="chk-mismo-depto">
+          <input type="checkbox" id="chk-mismo-depto" />
+          <span>Confirmo que quien retira pertenece al mismo departamento que el destinatario.</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="inp-obs-entrega">Observación de retiro (opcional)</label>
+        <textarea id="inp-obs-entrega" class="form-control" rows="2" maxlength="200" placeholder="Parentesco o detalle adicional…"></textarea>
+      </div>
+    </div>
+
+    <div id="modal-alert" class="alert alert-danger" role="alert"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" type="button" onclick="closeModal()">Cancelar retiro</button>
+      <button class="btn btn-primary" type="button" id="btn-confirmar-entrega" onclick="confirmarEntrega()">
+        ✅ Confirmar Entrega
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Detalle / Editar Encomienda + Historial de Notificaciones (CU10, Secc 10.4) -->
+<div class="modal-overlay" id="modal-detalle" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-title">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-detalle-title">📋 Detalle de Encomienda</span>
+      <button class="modal-close" type="button" onclick="closeDetalleModal()" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="detalle-meta" class="mb-2"></div>
+    <div id="detalle-alert" class="alert alert-danger" role="alert"></div>
+
+    <form id="form-editar-encomienda" style="display:none" novalidate>
+      <p class="text-muted mb-1" style="font-size:.8rem"><span class="req-mark">*</span> Campo obligatorio</p>
+      <input type="hidden" id="edit-enc-id" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="form-group">
+          <label for="edit-enc-depto">Departamento <span class="req-mark">*</span></label>
+          <select id="edit-enc-depto" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="edit-enc-residente">Residente</label>
+          <select id="edit-enc-residente" class="form-control">
+            <option value="">— Sin residente específico —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="edit-enc-destinatario">Destinatario <span class="req-mark">*</span></label>
+          <input type="text" id="edit-enc-destinatario" class="form-control" maxlength="80" required />
+        </div>
+        <div class="form-group">
+          <label for="edit-enc-tipo">Tipo <span class="req-mark">*</span></label>
+          <select id="edit-enc-tipo" class="form-control" required>
+            <option>Carta</option>
+            <option>Documento</option>
+            <option>Paquete</option>
+            <option>Encomienda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="edit-enc-tamano">Tamaño <span class="req-mark">*</span></label>
+          <select id="edit-enc-tamano" class="form-control" required>
+            <option>Pequeño</option>
+            <option>Mediano</option>
+            <option>Grande</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="edit-enc-obs">Observación</label>
+        <textarea id="edit-enc-obs" class="form-control" rows="2" maxlength="200"></textarea>
+      </div>
+      <div class="modal-footer" style="margin-top:.5rem;margin-bottom:1rem">
+        <button class="btn btn-primary" type="submit" id="btn-guardar-edicion">💾 Guardar cambios</button>
+      </div>
+    </form>
+
+    <div>
+      <strong style="display:block;margin-bottom:.5rem">🔔 Historial de notificaciones</strong>
+      <div id="detalle-notificaciones"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" type="button" id="btn-reintentar-notificacion" onclick="reintentarNotificacion()" style="display:none">🔄 Reenviar aviso interno</button>
+      <button class="btn btn-outline" type="button" onclick="closeDetalleModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="conserje.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+backend/node_modules/
+
+# SQLite auxiliares y respaldos temporales
+*.db-wal
+*.db-shm
+*.db-journal
+*.backup-*
+backend/test/*.db
+backend/test-local.db
+*-test*.db
+
+# Archivos temporales y del sistema
+tmp/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

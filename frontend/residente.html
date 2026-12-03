@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Propósito: estructura visual del portal privado del residente.
+     Si se elimina: residente.js no tendría contenedores para renderizar sus datos. -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal del Residente — Gestión de Encomiendas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="admin-layout">
+  <div class="app-layout">
+    <header class="app-header admin-header">
+      <div class="header-brand">
+        <button class="btn-menu-mobile" type="button" onclick="toggleSidebar()" aria-label="Abrir menú">☰</button>
+        <span>📦 Portal del Residente</span>
+      </div>
+      <div class="header-user">
+        <span id="hdr-name"></span>
+        <span class="badge">Residente</span>
+        <button class="btn btn-outline btn-sm" type="button" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <aside class="app-sidebar">
+      <nav class="sidebar-nav">
+        <ul>
+          <li id="nav-resumen" class="active"><button type="button" onclick="showSection('resumen')">🏠 Mis encomiendas</button></li>
+          <li id="nav-notificaciones"><button type="button" onclick="showSection('notificaciones')">🔔 Notificaciones</button></li>
+          <li id="nav-mensajes"><button type="button" onclick="showSection('mensajes')">💬 Conserjería</button></li>
+          <li id="nav-perfil"><button type="button" onclick="showSection('perfil')">👤 Mis datos</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="app-main">
+      <div id="main-alert" class="alert alert-danger" role="alert"></div>
+      <div id="main-success" class="alert alert-success" role="status"></div>
+
+      <section id="section-resumen">
+        <h2 class="section-title">📦 Mis encomiendas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Fecha</th><th>Tipo</th><th>Departamento</th><th>Estado</th><th>Recibió</th><th>Observación</th></tr>
+            </thead>
+            <tbody id="tbody-encomiendas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-notificaciones" style="display:none">
+        <h2 class="section-title">🔔 Notificaciones</h2>
+        <div id="notificaciones-list"></div>
+      </section>
+
+      <section id="section-mensajes" style="display:none">
+        <h2 class="section-title">💬 Comunicación con conserjería</h2>
+        <div class="card">
+          <form id="form-mensaje" novalidate>
+            <div class="form-group">
+              <label for="msg-encomienda">Encomienda relacionada (opcional)</label>
+              <select id="msg-encomienda" class="form-control"><option value="">Consulta general</option></select>
+            </div>
+            <div class="form-group">
+              <label for="msg-contenido">Mensaje</label>
+              <textarea id="msg-contenido" class="form-control" maxlength="1000" required></textarea>
+            </div>
+            <button class="btn btn-admin" id="btn-enviar-mensaje" type="submit">Enviar mensaje</button>
+          </form>
+        </div>
+        <div id="conversaciones-list"></div>
+      </section>
+
+      <section id="section-perfil" style="display:none">
+        <h2 class="section-title">👤 Mis datos</h2>
+        <div class="card" id="perfil-data">Cargando…</div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+  <script src="residente.js"></script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html>
+<!-- Propósito: pantalla inicial, resumen del edificio, registro público e inicio de sesión.
+     Si se elimina: no existiría la puerta de entrada al sistema. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conserje+ · Gestión de Encomiendas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream:#FAF3E6; --ink:#2E2A22; --muted:#6B6150; --quiet:#8A7A5E; --teal:#2E9284; --teal-dark:#26796e; --mango:#D08A2E; --terracotta:#C25B41; --beige:#EFE4CC; --green:#3E8E79; --paper:#FFFDF8; --line:#EFE4CC; --radius:10px; }
+    * { box-sizing:border-box; } body { margin:0; background:var(--cream); color:var(--ink); font-family:Inter,sans-serif; } button,input,select { font:inherit; } button { cursor:pointer; }
+    .page { max-width:1400px; margin:0 auto; padding:0 28px 44px; }
+    .hero { min-height:360px; margin:0 -28px 34px; padding:26px 28px 52px; color:#fff; background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dark) 55%,var(--cream) 100%); display:flex; flex-direction:column; justify-content:space-between; }
+    .hero-top,.hero-bottom { display:flex; align-items:center; justify-content:space-between; gap:18px; } .brand { display:inline-flex; align-items:center; gap:10px; color:#fff; text-decoration:none; font-weight:700; font-size:1.25rem; letter-spacing:-.03em; } .brand-mark { width:40px; height:40px; border:1px solid rgba(255,255,255,.6); border-radius:50%; display:grid; place-items:center; } .brand-mark svg { width:24px; height:24px; }
+    .hero-meta { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:10px; } .badge { border:1px solid rgba(255,255,255,.5); border-radius:999px; padding:8px 12px; font-size:.74rem; font-weight:600; background:rgba(0,0,0,.18); backdrop-filter:blur(4px); }
+    .hero-bottom { align-items:flex-end; max-width:700px; } .hero h1 { margin:0; font-family:Fraunces,serif; font-size:clamp(2.4rem,6vw,5rem); line-height:.96; letter-spacing:-.055em; } .hero h1 span { color:#d9f0e6; } .hero-copy { max-width:500px; margin:16px 0 0; color:rgba(255,255,255,.88); line-height:1.6; font-size:.96rem; }
+    .content { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr); gap:28px; align-items:start; } .left-column { min-width:0; } .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; } .card { background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); } .metric { padding:18px; min-height:112px; } .metric-label { color:var(--muted); font-size:.77rem; font-weight:600; } .metric-value { display:block; margin-top:9px; font-family:Fraunces,serif; font-size:2.4rem; line-height:1; } .metric--mango .metric-value { color:var(--mango); } .metric--terracotta .metric-value { color:var(--terracotta); } .metric--green .metric-value { color:var(--green); }
+    .panel { padding:22px; margin-bottom:18px; } .panel-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; } .panel h2 { margin:0; font-family:Fraunces,serif; font-size:1.45rem; letter-spacing:-.03em; } .panel-caption { color:var(--quiet); font-size:.8rem; } .legend { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px; color:var(--muted); font-size:.75rem; } .legend-item { display:inline-flex; align-items:center; gap:6px; } .swatch { width:11px; height:11px; display:inline-block; border-radius:3px; } .swatch--beige,.cell--beige { background:var(--beige); } .swatch--mango,.cell--mango { background:var(--mango); } .swatch--terracotta,.cell--terracotta { background:var(--terracotta); }
+    .building { display:grid; gap:6px; overflow-x:auto; } .floor-row { display:grid; grid-template-columns:46px repeat(10,minmax(22px,1fr)); gap:6px; align-items:center; } .floor-label { color:var(--muted); font-size:.72rem; font-weight:600; } .cell { height:22px; border-radius:4px; border:1px solid rgba(46,42,34,.06); display:grid; place-items:center; font-size:.66rem; font-weight:600; color:rgba(46,42,34,.75); } .cell--terracotta { color:#fff; } .cell[title] { cursor:help; }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .info-card { display:flex; gap:12px; padding:18px; } .info-icon { flex:0 0 38px; width:38px; height:38px; display:grid; place-items:center; border-radius:9px; color:var(--teal); background:#e7f1ed; } .info-card h3 { margin:1px 0 6px; font-size:.9rem; } .info-card p { margin:0; color:var(--muted); font-size:.78rem; line-height:1.55; }
+    .login-card { padding:26px; position:sticky; top:22px; } .login-kicker { display:flex; align-items:center; gap:9px; color:var(--muted); font-size:.76rem; font-weight:600; } .login-icon { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; color:var(--teal); background:#e7f1ed; } .login-card h2 { margin:20px 0 7px; font-family:Fraunces,serif; font-size:2rem; letter-spacing:-.04em; } .login-subtitle { margin:0 0 24px; color:var(--muted); font-size:.84rem; }
+    .form-group { margin-bottom:14px; } label { display:block; margin-bottom:6px; color:var(--muted); font-size:.78rem; font-weight:600; } .input-wrap { position:relative; } .input-wrap svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--quiet); pointer-events:none; } input,select { width:100%; min-height:44px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); padding:0 13px; outline:none; } .input-wrap input { padding-left:40px; } input:focus,select:focus { border-color:var(--teal); box-shadow:0 0 0 3px rgba(46,146,132,.13); }
+    .btn { width:100%; min-height:44px; border-radius:8px; border:1px solid transparent; font-weight:700; transition:.2s ease; } .btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; color:#fff; background:var(--teal); } .btn-primary:hover { background:var(--teal-dark); } .btn-ghost { color:var(--teal); background:transparent; border-color:var(--teal); margin-top:10px; } .btn-ghost:hover { color:#fff; background:var(--teal); }
+    .btn-secondary { width:auto; padding:0 18px; color:var(--ink); background:#efe7d6; border-color:var(--line); }
+    .alert { display:none; margin:0 0 14px; padding:11px 12px; border-radius:8px; background:#f8e2dc; color:#843b2b; font-size:.8rem; line-height:1.4; } .alert.show { display:block; } .alert-success { background:#e3f3ed; color:#1f5e4d; }
+    .login-footer { margin:22px 0 0; color:var(--quiet); text-align:center; font-size:.7rem; }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(46,42,34,.55); backdrop-filter:blur(4px); z-index:999; align-items:center; justify-content:center; padding:16px; overflow-y:auto; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:24px; width:100%; max-width:620px; max-height:92vh; overflow-y:auto; box-shadow:0 20px 40px rgba(0,0,0,.2); }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+    .modal-header h3 { margin:0; font-family:Fraunces,serif; font-size:1.45rem; }
+    .modal-close { width:34px; height:34px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--muted); font-weight:700; }
+    .reg-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+    .modal-actions .btn-primary { width:auto; padding:0 20px; }
+    .helper-text { display:block; margin-top:4px; color:var(--quiet); font-size:.72rem; }
+    .req-mark { color:#dc2626; font-weight:700; }
+    @media (max-width:900px) { .content { grid-template-columns:1fr; } .login-card { position:static; } }
+    @media (max-width:620px) { .page { padding:0 16px 30px; } .hero { margin:0 -16px 24px; padding:18px 16px 40px; min-height:400px; } .hero-top,.hero-bottom { align-items:flex-start; flex-direction:column; } .hero-meta { justify-content:flex-start; } .metrics { grid-template-columns:repeat(2,1fr); } .metric { padding:14px; min-height:96px; } .metric-value { font-size:2rem; } .panel,.login-card { padding:18px; } .panel-heading { align-items:flex-start; flex-direction:column; gap:5px; } .info-grid,.reg-grid { grid-template-columns:1fr; } .floor-row { grid-template-columns:36px repeat(10,minmax(20px,1fr)); gap:4px; } .cell { height:20px; font-size:.58rem; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="hero-top">
+        <a class="brand" href="index.html" aria-label="Conserje+ inicio">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V8"/><path d="M12 9C9.2 6.8 6.8 6.3 4 6.8c1.1 3 3.3 4.6 6.3 4.8"/><path d="M12 8c2.2-2.6 4.6-3.5 7.2-3.2-.5 3.2-2.4 5.2-5.6 6"/><path d="M8 21h8"/></svg></span>
+          <span>Conserje+</span>
+        </a>
+        <div class="hero-meta"><span class="badge">Caso 7 · Ingeniería de Software INACAP</span></div>
+      </div>
+      <div class="hero-bottom">
+        <div>
+          <h1>Gestión de<br><span>Encomiendas</span></h1>
+          <p class="hero-copy">La operación diaria de tu edificio, ordenada, trazable y siempre a la mano.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="content" aria-label="Resumen del edificio y acceso al sistema">
+      <div class="left-column">
+        <div class="metrics" aria-label="Métricas del edificio">
+          <article class="card metric"><span class="metric-label">Departamentos</span><strong class="metric-value" id="pub-total-deptos">—</strong></article>
+          <article class="card metric metric--mango"><span class="metric-label">Pendientes</span><strong class="metric-value" id="pub-pendientes">—</strong></article>
+          <article class="card metric metric--terracotta"><span class="metric-label">Rezagados</span><strong class="metric-value" id="pub-rezagadas">—</strong></article>
+          <article class="card metric metric--green"><span class="metric-label">Sin novedad</span><strong class="metric-value" id="pub-sin-novedad">—</strong></article>
+        </div>
+
+        <section class="card panel">
+          <div class="panel-heading">
+            <h2>12 pisos × 10 deptos</h2>
+            <span class="panel-caption">Estado agregado en tiempo real</span>
+          </div>
+          <div class="legend" aria-label="Leyenda de estados">
+            <span class="legend-item"><i class="swatch swatch--beige"></i>Sin novedad</span>
+            <span class="legend-item"><i class="swatch swatch--mango"></i>Pendiente</span>
+            <span class="legend-item"><i class="swatch swatch--terracotta"></i>Rezagado</span>
+          </div>
+          <div id="building-grid" class="building" aria-label="Grilla de estados por piso"></div>
+        </section>
+
+        <div class="info-grid">
+          <article class="card info-card">
+            <span class="info-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M10 22v-4h4v4"/></svg></span>
+            <div><h3>Estructura del edificio</h3><p>12 pisos residenciales con 10 departamentos por nivel y mesón de conserjería permanente.</p></div>
+          </article>
+          <article class="card info-card">
+            <span class="info-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+            <div><h3>Aviso multicanal</h3><p>El residente recibe aviso por el medio que prefiera: mensaje, llamada, correo o WhatsApp.</p></div>
+          </article>
+        </div>
+      </div>
+
+      <aside class="card login-card">
+        <div class="login-kicker">
+          <span class="login-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>
+          Conserjería · Edificio Residencial
+        </div>
+        <h2>Iniciar sesión</h2>
+        <p class="login-subtitle">Ingresa tus credenciales para continuar.</p>
+        <div id="login-error" class="alert" role="alert"></div>
+        <div id="login-success" class="alert alert-success" role="status"></div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="perfil">Tipo de acceso</label>
+            <select id="perfil" name="perfil" required>
+              <option>Conserje</option>
+              <option>Administrador</option>
+              <option>Residente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="usuario">Usuario</label>
+            <div class="input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+              <input id="usuario" name="usuario" type="text" placeholder="Ej: conserje1" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <div class="input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <input id="password" name="password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required>
+            </div>
+          </div>
+          <div id="turno-group" class="form-group">
+            <label for="tipo_turno">Turno</label>
+            <select id="tipo_turno" name="tipo_turno">
+              <option>Mañana</option>
+              <option>Tarde</option>
+              <option>Noche</option>
+            </select>
+          </div>
+          <button id="login-btn" class="btn btn-primary" type="submit">
+            Ingresar al sistema
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+
+        <button id="btn-registro" class="btn btn-ghost" type="button">Registrarse como residente</button>
+        <p class="login-footer">INACAP Talcahuano · Caso 7</p>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Modal Registro Público de Residente -->
+  <div id="modal-registro" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-reg-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-reg-title">Solicitud de registro de residente</h3>
+        <button id="btn-cerrar-registro" class="modal-close" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="reg-error" class="alert" role="alert"></div>
+      <div id="reg-success" class="alert alert-success" role="status"></div>
+
+      <form id="form-registro" novalidate>
+        <p class="helper-text" style="margin:0 0 10px"><span class="req-mark">*</span> Campo obligatorio</p>
+        <div class="reg-grid">
+          <div class="form-group">
+            <label for="reg-nombres">Nombres <span class="req-mark">*</span></label>
+            <input id="reg-nombres" type="text" maxlength="80" placeholder="Ej: Ana María" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-apellidos">Apellidos <span class="req-mark">*</span></label>
+            <input id="reg-apellidos" type="text" maxlength="80" placeholder="Ej: Soto Pérez" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-rut">RUT <span class="req-mark">*</span></label>
+            <input id="reg-rut" type="text" maxlength="15" placeholder="12345678-5" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-depto">Departamento <span class="req-mark">*</span></label>
+            <select id="reg-depto" required>
+              <option value="">— Seleccione departamento —</option>
+            </select>
+            <span id="reg-piso-info" class="helper-text">Piso: —</span>
+          </div>
+          <div class="form-group">
+            <label for="reg-tipo">Tipo de residente <span class="req-mark">*</span></label>
+            <select id="reg-tipo" required>
+              <option value="propietario">Propietario</option>
+              <option value="arrendatario">Arrendatario</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-medio">Medio preferido <span class="req-mark">*</span></label>
+            <select id="reg-medio" required>
+              <option value="mensaje">Mensaje</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="llamada">Llamada</option>
+              <option value="correo">Correo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-telefono">Teléfono <span class="req-mark">*</span></label>
+            <input id="reg-telefono" type="tel" maxlength="20" placeholder="+56912345678" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-correo">Correo <span class="req-mark">*</span></label>
+            <input id="reg-correo" type="email" maxlength="120" placeholder="nombre@correo.cl" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-usuario">Usuario <span class="req-mark">*</span></label>
+            <input id="reg-usuario" type="text" maxlength="40" placeholder="Ej: ana.soto" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Contraseña (8–12 caracteres) <span class="req-mark">*</span></label>
+            <input id="reg-password" type="password" minlength="8" maxlength="12" required>
+          </div>
+          <div class="form-group">
+            <label for="reg-confirmacion">Confirmar contraseña <span class="req-mark">*</span></label>
+            <input id="reg-confirmacion" type="password" minlength="8" maxlength="12" required>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-cancelar-registro" class="btn btn-secondary" type="button">Cancelar</button>
+          <button id="btn-enviar-registro" class="btn btn-primary" type="submit">Enviar solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const current = getSession();
+    if (current?.token) {
+      window.location.href = current.rol === 'Administrador' ? 'admin.html' : current.rol === 'Residente' ? 'residente.html' : 'conserje.html';
+    }
+
+    function redirectByRole(rol) {
+      return rol === 'Administrador' ? 'admin.html' : rol === 'Residente' ? 'residente.html' : 'conserje.html';
+    }
+
+    async function cargarResumenPublico() {
+      try {
+        const data = await fetchAPI('GET', '/api/resumen-publico');
+        el('pub-total-deptos').textContent = data.total_departamentos ?? 120;
+        el('pub-pendientes').textContent = data.pendientes ?? 0;
+        el('pub-rezagadas').textContent = data.rezagadas ?? 0;
+        el('pub-sin-novedad').textContent = data.sin_novedad ?? 0;
+
+        const grid = el('building-grid');
+        grid.innerHTML = '';
+        const lookup = new Map((data.departamentos || []).map(d => [d.numero, d]));
+        for (let floor = 12; floor >= 1; floor--) {
+          const row = document.createElement('div');
+          row.className = 'floor-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'floor-label';
+          lbl.textContent = `P${String(floor).padStart(2, '0')}`;
+          row.appendChild(lbl);
+
+          for (let unit = 1; unit <= 10; unit++) {
+            const numero = floor * 100 + unit;
+            const info = lookup.get(numero) || { estado: 'sin_novedad', pendientes: 0, rezagadas: 0 };
+            const cell = document.createElement('span');
+            const colorCls = info.estado === 'rezagada' ? 'terracotta' : info.estado === 'pendiente' ? 'mango' : 'beige';
+            cell.className = `cell cell--${colorCls}`;
+            cell.textContent = numero;
+            cell.title = info.estado === 'sin_novedad'
+              ? `Depto ${numero} — Sin novedad`
+              : `Depto ${numero} — Pendientes: ${info.pendientes}, Rezagadas: ${info.rezagadas}`;
+            row.appendChild(cell);
+          }
+          grid.appendChild(row);
+        }
+      } catch (err) {
+        showError('login-error', 'No se pudo cargar el resumen público del edificio.');
+      }
+    }
+
+    async function cargarDepartamentosPublicos() {
+      const sel = el('reg-depto');
+      try {
+        const list = await fetchAPI('GET', '/api/departamentos-publicos');
+        renderDeptoSelect(sel, list, { valueField: 'numero', placeholder: '— Seleccione departamento —' });
+        el('reg-piso-info').textContent = 'Piso: —';
+      } catch (err) {
+        showError('reg-error', 'No se pudieron cargar los departamentos disponibles.');
+      }
+    }
+
+    el('perfil').addEventListener('change', event => {
+      const isConserje = event.target.value === 'Conserje';
+      el('turno-group').hidden = !isConserje;
+      el('tipo_turno').disabled = !isConserje;
+    });
+
+    el('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      el('login-error').classList.remove('show');
+      const usuario = el('usuario').value.trim();
+      const password = el('password').value;
+      const perfil = el('perfil').value;
+      if (!usuario || !password) return showError('login-error', 'Completa tu usuario y contraseña.');
+
+      const button = el('login-btn');
+      button.disabled = true;
+      button.textContent = 'Ingresando…';
+
+      try {
+        const tipoTurno = perfil === 'Conserje' ? el('tipo_turno').value : null;
+        const data = await fetchAPI('POST', '/api/login', { usuario, password, perfil, tipo_turno: tipoTurno });
+        const sessionPayload = data.rol === 'Conserje' ? { ...data, tipo_turno: tipoTurno } : data;
+        saveSession(sessionPayload);
+        window.location.href = redirectByRole(data.rol);
+      } catch (error) {
+        showError('login-error', error.message || 'No fue posible iniciar sesión.');
+        button.disabled = false;
+        button.innerHTML = 'Ingresar al sistema <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      }
+    });
+
+    function abrirRegistroModal() {
+      el('reg-error').classList.remove('show');
+      el('reg-success').classList.remove('show');
+      el('modal-registro').classList.add('open');
+      cargarDepartamentosPublicos();
+    }
+
+    function cerrarRegistroModal() {
+      el('modal-registro').classList.remove('open');
+    }
+
+    el('btn-registro').addEventListener('click', abrirRegistroModal);
+    el('btn-cerrar-registro').addEventListener('click', cerrarRegistroModal);
+    el('btn-cancelar-registro').addEventListener('click', cerrarRegistroModal);
+    el('modal-registro').addEventListener('click', e => {
+      if (e.target.id === 'modal-registro') cerrarRegistroModal();
+    });
+
+    el('reg-depto').addEventListener('change', e => {
+      const opt = e.target.options[e.target.selectedIndex];
+      el('reg-piso-info').textContent = opt && opt.dataset.piso ? `Piso: ${opt.dataset.piso}` : 'Piso: —';
+    });
+
+    el('form-registro').addEventListener('submit', async e => {
+      e.preventDefault();
+      el('reg-error').classList.remove('show');
+      el('reg-success').classList.remove('show');
+
+      const nombres = el('reg-nombres').value.trim();
+      const apellidos = el('reg-apellidos').value.trim();
+      const rut = el('reg-rut').value.trim();
+      const departamento = el('reg-depto').value;
+      const tipo_residente = el('reg-tipo').value;
+      const medio_preferido = el('reg-medio').value;
+      const telefono = el('reg-telefono').value.trim();
+      const correo = el('reg-correo').value.trim();
+      const usuario = el('reg-usuario').value.trim();
+      const password = el('reg-password').value.trim();
+      const confirmacion = el('reg-confirmacion').value.trim();
+
+      if (!validarNombrePersonaCliente(nombres) || !validarNombrePersonaCliente(apellidos)) {
+        return showError('reg-error', 'Nombres y apellidos deben contener solo letras latinas reales.');
+      }
+      if (!rutValidoCliente(rut)) {
+        return showError('reg-error', 'Ingrese un RUT chileno válido.');
+      }
+      if (!departamento) {
+        return showError('reg-error', 'Seleccione un departamento.');
+      }
+      if (!/^\+?569\d{8}$/.test(telefono.replace(/[\s-]/g, ''))) {
+        return showError('reg-error', 'El teléfono debe tener formato chileno (+569XXXXXXXX).');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+        return showError('reg-error', 'Ingrese un correo electrónico válido.');
+      }
+      if (!/^[A-Za-z0-9._-]{3,40}$/.test(usuario)) {
+        return showError('reg-error', 'El usuario debe tener entre 3 y 40 caracteres válidos.');
+      }
+      if (password.length < 8 || password.length > 12) {
+        return showError('reg-error', 'La contraseña debe tener entre 8 y 12 caracteres.');
+      }
+      if (password !== confirmacion) {
+        return showError('reg-error', 'La confirmación de contraseña no coincide.');
+      }
+
+      const btn = el('btn-enviar-registro');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+
+      try {
+        const resp = await fetchAPI('POST', '/api/registro-residente', {
+          nombres,
+          apellidos,
+          rut,
+          departamento,
+          tipo_residente,
+          medio_preferido,
+          telefono,
+          correo,
+          usuario,
+          password,
+          confirmacion
+        });
+        el('form-registro').reset();
+        el('reg-piso-info').textContent = 'Piso: —';
+        cerrarRegistroModal();
+        showSuccess('login-success', resp.mensaje || 'Solicitud enviada. Queda pendiente de aprobación administrativa.');
+      } catch (err) {
+        showError('reg-error', err.message || 'No se pudo enviar la solicitud.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar solicitud';
+      }
+    });
+
+    cargarResumenPublico();
+  </script>
+</body>
+</html>
